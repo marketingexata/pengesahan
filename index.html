@@ -75,6 +75,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .row button{flex:1}
 .row.mt{margin-top:10px}
 button.primary{width:100%; margin-top:16px; padding:12px; font-weight:600; background:var(--ac); color:var(--acx); border-color:var(--ac)}
+button.preset.active{background:var(--ac); color:var(--acx); border-color:var(--ac); font-weight:600}
+.flbl{display:block; margin:10px 0 4px; font-size:12px; font-weight:600; color:var(--mu)}
 input[type=text]{
   width:100%; padding:9px; border:1px solid var(--bd); border-radius:6px;
   background:var(--pn2); color:var(--tx); font:700 14px Arial,sans-serif;
@@ -193,7 +195,14 @@ details h3{margin:12px 0 0; font-size:12.5px; color:var(--ac)}
   <!-- Langkah 5 -->
   <section class="step">
     <h2><span class="n">5</span>Input nama pengesahan, atur posisinya di layar preview ya.</h2>
-    <p class="d">Buat nama pengesahan di bawah “NAMA TAMBAHAN / ADDITIONAL NAME :”.</p>
+    <p class="d">Pilih jenis judul atau ketik manual, lalu isi nama pengesahan di bawahnya.</p>
+    <label class="flbl" for="hd">Judul baris atas</label>
+    <div class="row" style="margin-bottom:6px">
+      <button type="button" class="preset active" data-hd="NAMA TAMBAHAN / ADDITIONAL NAME :">Nama Tambahan</button>
+      <button type="button" class="preset" data-hd="PERUBAHAN NAMA / CHANGE OF NAME :">Perubahan Nama</button>
+    </div>
+    <input type="text" id="hd" value="NAMA TAMBAHAN / ADDITIONAL NAME :" aria-label="Judul pengesahan">
+    <label class="flbl" for="nm">Nama pengesahan</label>
     <input type="text" id="nm" value="NAMANYA MUNCUL DISINI" aria-label="Nama">
   </section>
 
@@ -353,7 +362,20 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-reset]');
   if (b) resetParam(b.dataset.reset);
 });
-['nm','blend'].forEach(id => $(id).addEventListener('input', show));
+['hd','nm','blend'].forEach(id => $(id).addEventListener('input', show));
+
+// tombol pilihan cepat untuk judul baris atas
+const presetBtns = document.querySelectorAll('.preset');
+function syncPresets(){
+  const cur = $('hd').value.trim().toUpperCase();
+  presetBtns.forEach(b => b.classList.toggle('active', cur === b.dataset.hd));
+}
+presetBtns.forEach(b => b.addEventListener('click', () => {
+  $('hd').value = b.dataset.hd;
+  syncPresets();
+  show();
+}));
+$('hd').addEventListener('input', syncPresets);
 
 
 /* =====================================================
@@ -518,8 +540,8 @@ function drawPhotoCached(ctx, s){
    6. RENDER TEKS (Arial Bold, 9,41 pt & 11,68 pt @ 300 ppi)
    ===================================================== */
 const LINES = () => [
-  ['NAMA TAMBAHAN / ADDITIONAL NAME :', 9.41*PT_TO_PX,  -26],
-  [$('nm').value.toUpperCase(),         11.68*PT_TO_PX,  34]
+  [$('hd').value.toUpperCase(), 9.41*PT_TO_PX,  -26],
+  [$('nm').value.toUpperCase(), 11.68*PT_TO_PX,  34]
 ];
 const mk = (w,h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
